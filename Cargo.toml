@@ -12,9 +12,9 @@ license = "MIT"
 repository = "https://github.com/larsbrubaker/Critters"
 
 [workspace.dependencies]
-agg-gui = "0.5.1"
+agg-gui = "0.6.0"
 # Published native shell (winit event loop + wgpu present + input plumbing).
-agg-gui-shell = "0.5.2"
+agg-gui-shell = "0.8.0"
 # Pure Rust port of the Box2D v3 physics engine.
 box2d-rust = "1.4.0"
 demo-wgpu = { path = "../agg-gui/demo-wgpu", default-features = false }
@@ -25,10 +25,15 @@ web-time = "1"
 # and box2d-rust as path deps". The rust-apps superproject lays out agg-gui
 # and box2d-rust as siblings. CI clones them the same way so these patches
 # resolve both locally and in Actions.
+#
+# agg-gui takes agg-rust by path from the checkout beside it. critters-core
+# hands agg-rust types to agg-gui (`render/canvas.rs`), so it must build
+# against that same crate, not a second copy from crates.io.
 # ---------------------------------------------------------------------------
 [patch.crates-io]
 agg-gui = { path = "../agg-gui/agg-gui" }
 agg-gui-shell = { path = "../agg-gui/agg-gui-shell" }
+agg-rust = { path = "../agg-rust" }
 box2d-rust = { path = "../box2d-rust" }
 
 # ---------------------------------------------------------------------------

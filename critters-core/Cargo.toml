@@ -10,7 +10,7 @@ description = "Target-agnostic game core for Critter Stack (Rust port of the Jav
 
 [dependencies]
 agg-gui = { workspace = true }
-agg-rust = "1.1"
+agg-rust = "2.0.0"
 box2d-rust = { workspace = true }
 web-time = { workspace = true }
 

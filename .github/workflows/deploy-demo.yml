@@ -25,6 +25,14 @@ jobs:
       - name: Clone agg-gui sibling
         run: git clone --depth 1 https://github.com/larsbrubaker/agg-gui.git ../agg-gui
 
+      # agg-gui's own path dependencies: its crates point at `../../agg-rust`
+      # and `../../tess2-rust`, so both must sit beside agg-gui as well.
+      # Cargo.toml also patches agg-rust to `../agg-rust` for critters-core.
+      - name: Clone agg-rust and tess2-rust siblings
+        run: |
+          git clone --depth 1 https://github.com/larsbrubaker/agg-rust.git ../agg-rust
+          git clone --depth 1 https://github.com/larsbrubaker/tess2-rust.git ../tess2-rust
+
       - name: Clone box2d-rust sibling
         run: git clone --depth 1 https://github.com/larsbrubaker/box2d-rust.git ../box2d-rust
 
