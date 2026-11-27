@@ -61,7 +61,7 @@ dependencies = [
 
 [[package]]
 name = "agg-gui"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "agg-rust",
  "base64 0.22.1",
@@ -771,8 +771,8 @@ name = "critters-wasm"
 version = "0.1.0"
 dependencies = [
  "agg-gui",
+ "agg-gui-web-shell",
  "critters-core",
- "demo-wgpu",
  "js-sys",
  "wasm-bindgen",
  "web-sys",
@@ -865,22 +865,6 @@ name = "data-url"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
-
-[[package]]
-name = "demo-wgpu"
-version = "0.1.0"
-dependencies = [
- "agg-gui",
- "agg-gui-shell",
- "agg-gui-web-shell",
- "agg-gui-wgpu",
- "agg-rust",
- "bytemuck",
- "log",
- "pollster",
- "web-time",
- "wgpu",
-]
 
 [[package]]
 name = "der"
