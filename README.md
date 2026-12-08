@@ -63,11 +63,30 @@ query parameters, e.g. `?stress=100&stats`):
 | `CRITTERS_GALLERY=1` | draw every shape at 2.6x for comparison with the original |
 | `CRITTERS_MOBILE=1`, `CRITTERS_WINDOW=WxH` | preview the touch layout / set the window size |
 
+## Hosting the web build on another page
+
+`demo/dist` is self-contained and refers to its files with relative URLs, so
+it can be served from any folder. When a run ends the game dispatches one
+DOM event on `window`, which a hosting page can listen for to keep score
+boards:
+
+```js
+window.addEventListener("gfg:score", (e) => {
+  e.detail; // { board: "score", score: 1234 }
+});
+```
+
+It fires once per run with the score on the game-over card (a run that
+scores nothing reports 0); runs under `?autoplay` or `?stress=N` are not
+reported. The report is only that event: the game makes no request for it
+and holds no address or account; where nothing listens, nothing happens.
+
 ## Layout
 
 - `critters-core` — game, rendering, audio synthesis (target-agnostic)
 - `critters-native` — winit + wgpu shell, cpal audio, settings file
-- `critters-wasm` — browser shell, Web Audio, `localStorage`
+- `critters-wasm` — browser shell, Web Audio, `localStorage`, the
+  `gfg:score` event
 - `demo` — Vite bundle deployed to GitHub Pages
 - `reference` — the JavaScript original (read-only ground truth)
 

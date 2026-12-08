@@ -25,6 +25,43 @@ pub struct DebugOptions {
     pub stats: bool,
 }
 
+impl DebugOptions {
+    /// Whether a run under these switches is the player's own: not played by
+    /// the autoplayer and not begun on a ready-made stress tower. Only such
+    /// runs are announced to the platform (`run_report.rs`).
+    pub fn player_runs(&self) -> bool {
+        !self.autoplay && self.stress == 0
+    }
+
+    /// The web build's switches, read from the page's query string
+    /// (`location.search`): `?autoplay`, `?gallery`, `?stress=N`, `?physics`,
+    /// `?stats` and `?report` (which implies `stats`) mirror the native
+    /// `CRITTERS_*` env vars. Only whole keys count, so a link that merely
+    /// contains one of the words (`?ref=autoplayer`) changes nothing.
+    pub fn from_query(query: &str) -> Self {
+        let has = |key| query_value(query, key).is_some();
+        Self {
+            autoplay: has("autoplay"),
+            gallery: has("gallery"),
+            stress: query_value(query, "stress")
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(0),
+            stress_x: 0,
+            stress_physics: has("physics"),
+            stats: has("stats") || has("report"),
+        }
+    }
+}
+
+/// The value of `key` in a query string (`?a&b=1`, with or without the `?`):
+/// `Some("")` for a bare `?key`, `None` when no parameter has exactly that key.
+pub fn query_value<'a>(query: &'a str, key: &str) -> Option<&'a str> {
+    query.split(['?', '&']).find_map(|pair| {
+        let (k, v) = pair.split_once('=').unwrap_or((pair, ""));
+        (k == key).then_some(v)
+    })
+}
+
 /// Rolling per-second timing accumulator for `DebugOptions::stats`.
 #[derive(Default)]
 pub struct FrameStats {
@@ -214,6 +251,53 @@ impl Game {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn query_switches_match_whole_keys_only() {
+        for on in [
+            "?autoplay",
+            "?x=1&autoplay",
+            "?autoplay=1&stats",
+            "autoplay",
+        ] {
+            assert!(DebugOptions::from_query(on).autoplay, "{on}");
+        }
+        for off in [
+            "",
+            "?",
+            "?noautoplay=1",
+            "?ref=autoplayer",
+            "?autoplayer",
+            "?x=autoplay",
+            "?gallery=autoplay&physics",
+        ] {
+            let o = DebugOptions::from_query(off);
+            assert!(!o.autoplay, "{off}");
+            assert!(o.player_runs(), "{off}");
+        }
+        // every switch, and nothing from words that only contain one
+        let all = DebugOptions::from_query("?gallery&stress=40&physics&stats");
+        assert_eq!(
+            all,
+            DebugOptions {
+                autoplay: false,
+                gallery: true,
+                stress: 40,
+                stress_x: 0,
+                stress_physics: true,
+                stats: true,
+            }
+        );
+        assert_eq!(
+            DebugOptions::from_query("?biophysics=1&mystats&galleryview&distress=9&stress=x"),
+            DebugOptions::default()
+        );
+        // `?report` turns the timings on as well as posting them
+        assert!(DebugOptions::from_query("?report").stats);
+        assert_eq!(query_value("?report", "report"), Some(""));
+        assert_eq!(query_value("?a=1&stress=7", "stress"), Some("7"));
+        assert_eq!(query_value("?reporter=1", "report"), None);
+    }
 
     #[test]
     fn stress_tower_stacks_pieces_edge_to_edge() {

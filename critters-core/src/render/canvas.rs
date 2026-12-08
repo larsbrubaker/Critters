@@ -18,10 +18,11 @@ pub struct Cx<'a> {
     /// Device pixels per unit of the space being drawn in (set by the caller
     /// when it changes scale); `render/batch.rs` sizes its AA fringe from it.
     pub ppu: f64,
-    /// Canvas state the backend's own save/restore does not cover: agg-gui's
-    /// wgpu context only stacks the transform and clip, whereas canvas-2D
-    /// also restores `globalAlpha` and the line dash. Tracked here so a
-    /// dimmed held piece or a faded cloud cannot leak into later drawing.
+    /// Canvas state the backend's own save/restore did not cover: agg-gui's
+    /// wgpu context used to stack only the transform and clip, whereas
+    /// canvas-2D also restores `globalAlpha` and the line dash. Tracked here
+    /// so a dimmed held piece or a faded cloud cannot leak into later
+    /// drawing. agg-gui-wgpu now restores both itself; see `todo.md`.
     alpha: f64,
     dash: Vec<f64>,
     saved: Vec<(f64, Vec<f64>)>,

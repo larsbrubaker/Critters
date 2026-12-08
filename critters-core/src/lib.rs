@@ -15,6 +15,7 @@
 //! - [`audio`], [`synth`] — the synthesized sound effects
 //! - [`settings`], [`fonts`], [`widget`] — persistence, bundled fonts, the
 //!   agg-gui widget that ties it together
+//! - [`run_report`] — telling the platform a run ended, and with what score
 //!
 //! The crate is `wasm32`-clean: no `tokio`, no `winit`, no direct `wgpu`
 //! calls.
@@ -32,6 +33,7 @@ pub mod piece;
 pub mod postmortem;
 pub mod render;
 pub mod rng;
+pub mod run_report;
 pub mod scenery;
 pub mod settings;
 pub mod synth;
@@ -49,6 +51,7 @@ use agg_gui::App;
 pub use audio::{AudioClip, AudioSink, NullAudio};
 pub use debug::DebugOptions;
 pub use fonts::Fonts;
+pub use run_report::{NoRunListener, RunListener};
 pub use settings::{InMemorySettingsStore, Settings, SettingsStore};
 pub use widget::GameWidget;
 
@@ -65,8 +68,22 @@ pub fn build_app_with(
     settings: Arc<dyn SettingsStore>,
     options: DebugOptions,
 ) -> App {
+    build_app_reporting_runs(fonts, audio, settings, options, Rc::new(NoRunListener))
+}
+
+/// `build_app_with`, and `runs` hears the final score of every run that ends
+/// (see `run_report.rs`). The browser shell passes one; native has no use for it.
+pub fn build_app_reporting_runs(
+    fonts: Fonts,
+    audio: Rc<dyn AudioSink>,
+    settings: Arc<dyn SettingsStore>,
+    options: DebugOptions,
+    runs: Rc<dyn RunListener>,
+) -> App {
     App::new(Box::new(
-        GameWidget::new(fonts, audio, settings).with_debug(options),
+        GameWidget::new(fonts, audio, settings)
+            .with_debug(options)
+            .with_run_listener(runs),
     ))
 }
 

@@ -77,8 +77,8 @@ expression, the ground, a cloud), rasterised once by agg-gui's software
 `GfxCtx` and drawn as a GPU textured quad. Off-screen pieces and scenery
 are culled, and same-colour discs go out as one `draw_triangles_aa` batch
 (`render/batch.rs`). New per-frame vector drawing must justify itself in
-the stats. `Cx::save/restore` also restore global alpha and line dash,
-which agg-gui's wgpu context does not.
+the stats. `Cx::save/restore` also restore global alpha and line dash
+themselves, from before agg-gui's wgpu context did (see `todo.md`).
 
 ## Audio
 

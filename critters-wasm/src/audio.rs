@@ -63,8 +63,7 @@ impl AudioSink for WebAudio {
         else {
             return;
         };
-        let mut samples = clip.samples;
-        if buffer.copy_to_channel(&mut samples, 0).is_err() {
+        if buffer.copy_to_channel(&clip.samples, 0).is_err() {
             return;
         }
         let Ok(source) = ctx.create_buffer_source() else {

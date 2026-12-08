@@ -20,6 +20,7 @@ use crate::fonts::Fonts;
 use crate::game::Game;
 use crate::input::{GameKey, Layout};
 use crate::render::sprites::SpriteCache;
+use crate::run_report::{NoRunListener, RunListener};
 use crate::settings::{Settings, SettingsStore};
 
 pub struct GameWidget {
@@ -29,6 +30,7 @@ pub struct GameWidget {
     fonts: Fonts,
     audio: Rc<dyn AudioSink>,
     settings: Arc<dyn SettingsStore>,
+    runs: Rc<dyn RunListener>,
     layout: Layout,
     last_paint: Option<Instant>,
     unlocked: bool,
@@ -49,6 +51,7 @@ impl GameWidget {
             fonts,
             audio,
             settings,
+            runs: Rc::new(NoRunListener),
             layout,
             last_paint: None,
             unlocked: false,
@@ -69,6 +72,12 @@ impl GameWidget {
                 options.stress_x as f64,
             );
         }
+        self
+    }
+
+    /// Tell `runs` the final score of every run that ends (see `run_report.rs`).
+    pub fn with_run_listener(mut self, runs: Rc<dyn RunListener>) -> Self {
+        self.runs = runs;
         self
     }
 
@@ -93,7 +102,7 @@ impl GameWidget {
         }
     }
 
-    fn flush_side_effects(&mut self) {
+    pub(crate) fn flush_side_effects(&mut self) {
         let muted = self.game.muted;
         for sfx in self.game.take_sfx() {
             if muted {
@@ -109,6 +118,13 @@ impl GameWidget {
                 best_score: self.game.best_score,
                 muted: self.game.muted,
             });
+        }
+        // drained either way, so a debug run leaves nothing queued
+        let announce = self.debug.player_runs();
+        for score in self.game.take_ended_runs() {
+            if announce {
+                self.runs.run_ended(score);
+            }
         }
     }
 

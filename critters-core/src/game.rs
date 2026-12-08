@@ -122,6 +122,8 @@ pub struct Game {
     pub sfx: Vec<Sfx>,
     /// Best score / mute changed since the last save.
     pub settings_dirty: bool,
+    /// Final scores of runs that ended since the last drain (see `run_report.rs`).
+    pub ended_runs: Vec<u32>,
     /// World-layer zoom, 1 = the original's fixed view (see `zoom.rs`).
     pub zoom: f64,
     /// What ended the round (see `postmortem.rs`).
@@ -181,6 +183,7 @@ impl Game {
             muted,
             sfx: Vec::new(),
             settings_dirty: false,
+            ended_runs: Vec::new(),
             zoom: 1.0,
             postmortem: None,
             input: crate::input::InputState::default(),
@@ -381,6 +384,7 @@ impl Game {
     }
 
     pub fn game_over(&mut self, reason: Option<String>) {
+        self.note_run_ended();
         self.state = State::Over;
         self.held = None;
         self.sfx.push(Sfx::Over);
