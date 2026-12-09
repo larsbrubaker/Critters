@@ -14,7 +14,7 @@ repository = "https://github.com/larsbrubaker/Critters"
 [workspace.dependencies]
 agg-gui = "0.8.2"
 # Published native shell (winit event loop + wgpu present + input plumbing).
-agg-gui-shell = "0.10.0"
+agg-gui-shell = "0.10.1"
 # Pure Rust port of the Box2D v3 physics engine.
 box2d-rust = "1.4.0"
 # Published browser shell (canvas + WebGL2 surface, rAF loop, DOM input).
