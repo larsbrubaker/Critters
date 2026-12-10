@@ -1,0 +1,31 @@
+# Release builds of Critters, through the rust-apps family's shared release workflow in
+# NativeInstaller: a Linux tar.gz, a Windows zip and setup exe, and a macOS universal zip.
+#
+# A tag `v*` (matching the workspace version) builds everything and publishes a GitHub Release.
+# A manual run (workflow_dispatch) only builds the packages and keeps them as workflow artifacts.
+#
+# The uninstall GUID identifies Critters's install on every PC: it must never change.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: larsbrubaker/NativeInstaller/.github/workflows/rust-app-release.yml@main
+    with:
+      name: Critters
+      id: critters
+      package: critters-native
+      bin: critters-native
+      siblings: agg-gui agg-rust tess2-rust box2d-rust
+      ico: assets/icon/critters.ico
+      png: assets/icon/critters-1024.png
+      uninstall-guid: "{012FCF54-3527-46EA-B0D2-107EF4874FA8}"
+      linux-packages: libasound2-dev libudev-dev
+      macos-category: public.app-category.casual-games
