@@ -27,5 +27,12 @@ jobs:
       ico: assets/icon/critters.ico
       png: assets/icon/critters-1024.png
       uninstall-guid: "{012FCF54-3527-46EA-B0D2-107EF4874FA8}"
+      # The bundled fonts' licenses (SIL OFL 1.1) ship beside the app with the README and LICENSE.
+      files: >-
+        README.md
+        LICENSE
+        critters-core/assets/Nunito-LICENSE-OFL.txt
+        critters-core/assets/LiberationSans-LICENSE-OFL.txt
+        critters-core/assets/FontAwesome-LICENSE-OFL.txt
       linux-packages: libasound2-dev libudev-dev
       macos-category: public.app-category.casual-games
