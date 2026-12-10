@@ -34,5 +34,6 @@ jobs:
         critters-core/assets/Nunito-LICENSE-OFL.txt
         critters-core/assets/LiberationSans-LICENSE-OFL.txt
         critters-core/assets/FontAwesome-LICENSE-OFL.txt
+        critters-core/assets/NotoEmoji-LICENSE-OFL.txt
       linux-packages: libasound2-dev libudev-dev
       macos-category: public.app-category.casual-games
