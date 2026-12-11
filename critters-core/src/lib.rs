@@ -87,6 +87,29 @@ pub fn build_app_reporting_runs(
     ))
 }
 
+/// `build_app_with`, with `overlays` stacked above the game: sheets a shell
+/// owns, such as the native shell's crash-report prompt (the crash reporter is
+/// native-only, so the core does not depend on it).
+pub fn build_app_with_overlays(
+    fonts: Fonts,
+    audio: Rc<dyn AudioSink>,
+    settings: Arc<dyn SettingsStore>,
+    options: DebugOptions,
+    overlays: Vec<Box<dyn agg_gui::Widget>>,
+) -> App {
+    let game = GameWidget::new(fonts, audio, settings)
+        .with_debug(options)
+        .with_run_listener(Rc::new(NoRunListener));
+    if overlays.is_empty() {
+        return App::new(Box::new(game));
+    }
+    let mut stack = agg_gui::Stack::new().add(Box::new(game));
+    for overlay in overlays {
+        stack = stack.add(overlay);
+    }
+    App::new(Box::new(stack))
+}
+
 /// Keep the `DrawCtx` import referenced for the crate docs above.
 #[allow(dead_code)]
 fn _draw_ctx_marker(_: &dyn DrawCtx) {}

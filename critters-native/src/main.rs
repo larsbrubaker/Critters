@@ -11,9 +11,22 @@ mod settings;
 use std::rc::Rc;
 
 use agg_gui_shell::{NoHost, RedrawPolicy, ShellConfig, ShellError};
-use critters_core::{build_app_with, DebugOptions, Fonts};
+use critters_core::{build_app_with_overlays, DebugOptions, Fonts};
 
 fn main() -> Result<(), ShellError> {
+    // First, so a panic anywhere after this is saved for the next start. Reports
+    // go beside the settings; release builds carry the ingest key
+    // (CRASH_REPORTER_KEY, the release workflow's secret), other builds keep
+    // reports but never send them. Screenshot runs keep no reports.
+    let reporter = settings::data_dir()
+        .filter(|_| std::env::var_os("CRITTERS_SCREENSHOT").is_none())
+        .map(|dir| {
+            crash_report::install(crash_report::Config::new(
+                env!("CARGO_PKG_VERSION"),
+                option_env!("CRASH_REPORTER_KEY"),
+                dir,
+            ))
+        });
     let fonts = Fonts::load().expect("bundled fonts parse");
     let audio = Rc::new(audio::CpalAudio::new());
     let settings = settings::FileSettingsStore::into_shared();
@@ -67,6 +80,23 @@ fn main() -> Result<(), ShellError> {
         stats: env("CRITTERS_STATS"),
     };
     agg_gui_shell::run(config, move |_init| {
-        Ok((build_app_with(fonts, audio, settings, options), NoHost))
+        // Reports a previous run left: send them, or ask once (the answer is remembered).
+        let mut overlays = Vec::new();
+        if let Some(reporter) = &reporter {
+            match reporter.next_step() {
+                crash_report::NextStep::Send => reporter.send_pending(),
+                crash_report::NextStep::Ask(count) => overlays.push(crash_report::prompt::sheet(
+                    reporter,
+                    "Critter Stack",
+                    count,
+                    std::sync::Arc::clone(&fonts.regular),
+                )),
+                crash_report::NextStep::Nothing => {}
+            }
+        }
+        Ok((
+            build_app_with_overlays(fonts, audio, settings, options, overlays),
+            NoHost,
+        ))
     })
 }
