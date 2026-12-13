@@ -18,8 +18,8 @@
   `?stress=N` are not announced. In the core this is the new
   `RunListener` trait (`run_report.rs`), which a shell passes to
   `build_app_reporting_runs`.
-- Builds on agg-gui 0.8.2, agg-gui-shell 0.10.0 and agg-gui-web-shell 0.9.0
-  (agg-gui-wgpu 0.10.0); agg-rust 2.0.0 and box2d-rust 1.4.0 are unchanged.
+- Builds on agg-gui 0.9.0, agg-gui-shell 0.11.0 and agg-gui-web-shell 0.10.0
+  (agg-gui-wgpu 0.11.0); agg-rust 2.0.0 and box2d-rust 1.4.0 are unchanged.
   With agg-gui 0.7's input profiles a touchscreen Windows, Linux or ChromeOS
   desktop is a desktop, so the full-screen button now shows only where
   agg-gui picks a mobile profile (phones and tablets).
