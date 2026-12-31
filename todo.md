@@ -12,7 +12,7 @@ them in the same commit that finishes the work.
   tap dropping the piece where the finger landed, feel right.
 - `render/canvas.rs` still tracks global alpha and line dash across
   `Cx::save/restore` itself, from when `WgpuGfxCtx::save/restore` stacked
-  only the transform and clip. agg-gui-wgpu (0.10.0 here) now saves the whole
+  only the transform and clip. agg-gui-wgpu (0.13.0 here) now saves the whole
   paint state, with GPU readback tests of its own. Remove the tracking and
   check the dimmed held piece, the faded cloud and the dashed line on
   native and web.
